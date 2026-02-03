@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Saloni’s Cafe Analytics Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="header-left">
+        <img src="{{ url_for('static', filename='logo.jpeg') }}" class="logo">
+        <div>
+            <h1>Saloni’s Cafe</h1>
+            <p class="subtitle">Analytics Dashboard</p>
+        </div>
+    </div>
+    <div class="header-right">
+        <p>॥ श्री गणेशाय नमः ॥</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <h2>Total Revenue</h2>
+            <p>₹ {{ total_revenue }}</p>
+        </div>
+        <div class="kpi-card">
+            <h2>Total Orders</h2>
+            <p>{{ total_orders }}</p>
+        </div>
+        <div class="kpi-card">
+            <h2>Best Item</h2>
+            <p>{{ best_item }}</p>
+        </div>
+        <div class="kpi-card">
+            <h2>Top Payment</h2>
+            <p>{{ top_payment }}</p>
+        </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="chart-section">
+        <h2>Sales by Category</h2>
+        <canvas id="categoryChart"></canvas>
+    </div>
+
+    <div class="chart-section">
+        <h2>Sales by Time Slot</h2>
+        <canvas id="timeChart"></canvas>
+    </div>
+
+    <div class="chart-section">
+        <h2>Daily Sales Trend</h2>
+        <canvas id="dailyChart"></canvas>
+    </div>
+
+    <div class="chart-section">
+        <h2>Monthly Sales Trend</h2>
+        <canvas id="monthlyChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+    const categoryData = {{ category_sales | tojson }};
+    const timeData = {{ time_sales | tojson }};
+    const dailySales = {{ daily_sales | tojson }};
+    const monthlySales = {{ monthly_sales | tojson }};
+
+    // Category Bar Chart
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(categoryData),
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: Object.values(categoryData),
+                backgroundColor: '#8e5a2a'
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // Time Slot Pie Chart
+    new Chart(document.getElementById('timeChart'), {
+        type: 'pie',
+        data: {
+            labels: Object.keys(timeData),
+            datasets: [{
+                data: Object.values(timeData),
+                backgroundColor: ['#c49b63', '#8e5a2a', '#3e2723']
+            }]
+        }
+    });
+
+    // Daily Sales Line Chart
+    new Chart(document.getElementById('dailyChart'), {
+        type: 'line',
+        data: {
+            labels: dailySales.map(d => d.date),
+            datasets: [{
+                label: 'Daily Revenue (₹)',
+                data: dailySales.map(d => d.total_sales),
+                borderColor: '#8e5a2a',
+                tension: 0.3,
+                fill: false
+            }]
+        }
+    });
+
+    // Monthly Sales Line Chart
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'line',
+        data: {
+            labels: monthlySales.map(d => d.date),
+            datasets: [{
+                label: 'Monthly Revenue (₹)',
+                data: monthlySales.map(d => d.total_sales),
+                borderColor: '#3e2723',
+                tension: 0.3,
+                fill: false
+            }]
+        }
+    });
+</script>
+
+</body>
+</html>

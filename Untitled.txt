@@ -1,0 +1,10 @@
+
+---
+
+## ▶️ How to Run the Project
+
+```bash
+pip install flask pandas numpy seaborn matplotlib
+python app.py
+
+http://127.0.0.1:5000
